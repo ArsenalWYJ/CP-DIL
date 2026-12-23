@@ -1,0 +1,78 @@
+IRSTD-CP Dataset Construction and Use
+=====================================
+
+Source and scope
+----------------
+
+IRSTD-CP is constructed from the platform annotations of WideIRSTD described in
+LimitIRSTD: A Platform-Aware Benchmark for Infrared Small Target Detection
+https://link.springer.com/chapter/10.1007/978-3-031-80139-6_5,
+ICPR 2024, DOI: 10.1007/978-3-031-80139-6_5.
+
+Obtain the WideIRSTD images and masks from the original provider and follow
+the provider's data-use and redistribution terms.
+
+Fixed construction protocol
+---------------------------
+
+The source metadata are grouped by observation platform: Land, Space, and Air.
+Samples with zero target pixels are excluded before sampling. Air contains 1,444
+target-positive samples, Land contains 1,599, and Space contains 2,133 after
+excluding 3,675 zero-target samples. Fixed random selection with seed 42
+supplies the frozen lists distributed here. The run seed controls model
+initialization and training randomness. Changing it leaves these lists fixed.
+
+For each platform, the released experiment subset contains:
+
+Split         Images per platform  Purpose
+train.txt     1,000                Stage training and replay candidates
+val.txt         140               Checkpoint selection
+test.txt        290               Final per-platform and joint testing
+
+The three lists are unique and mutually disjoint within every platform. IDs are
+also disjoint across the three platform subsets. Each platform therefore
+contributes 1,430 images and the fixed benchmark contains 4,290 images in total.
+The remaining target-positive IDs are retained only as provenance in
+unused_target_positive.txt: 169 Land, 703 Space, and 14 Air samples. They are
+not used by the reported training, validation, or testing protocol.
+
+The original internal filename valid_test.txt has been renamed to the
+unambiguous public name val.txt; the ordered ID content is unchanged.
+
+Split files and integrity checks
+--------------------------------
+
+The exact lists are located at:
+
+data/splits/irstd_cp/seed_42/{land,space,air}/
+  train.txt
+  val.txt
+  test.txt
+  unused_target_positive.txt
+
+Each line contains a zero-padded file stem without an extension. The data
+preparation script recursively indexes common image directories (images,
+image, imgs, or img) and mask directories (masks, mask, gt,
+labels, or annotations). It supports PNG, JPEG, BMP, and TIFF files. A
+platform-specific source layout is preferred when present; otherwise a shared
+image/mask pair below the source root is used. The
+image and mask for an ID must use the same suffix; pass that suffix to the
+training and evaluation entry points when it is not .png.
+
+Audit without writing:
+
+python data/prepare_irstd_cp.py \
+  --source-root /path/to/WideIRSTD \
+  --output-root dataset \
+  --dry-run
+
+The command succeeds only when every one of the 4,290 used IDs has exactly one
+image and one mask, the expected counts hold, and there are no duplicate or
+overlapping IDs. The unused lists are audited for overlap but their image/mask
+files are not copied into the prepared benchmark.
+
+Redistribution boundary
+-----------------------
+
+This repository provides the ID lists and preparation utility. Redistribution
+of prepared images and masks depends on the upstream data terms.

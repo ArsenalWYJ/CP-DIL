@@ -1,0 +1,39 @@
+Experiment commands
+===================
+
+The example in README.md runs the Land → Space → Air example with seed 2027.
+Use the same run seed in training, in random-initialization evaluation, and
+in sequential evaluation. The seed_42 directory in data/splits/ identifies
+the fixed dataset split, which remains the same for every run seed.
+
+Checkpoints and metrics
+-----------------------
+
+scripts/evaluate_sequence.py uses validation-selected checkpoints at
+all three stages. It evaluates the next unseen domain after stages 1 and 2.
+Pass the random-initialization JSON from the same domain order and seed to
+include forward transfer (FWT) in the final summary.
+
+The archived Sequence I CP-DVCD headline row used the last stage-3 checkpoint.
+To use that checkpoint convention on your own example run, first evaluate
+the full sequence as in the README and then run:
+
+python test_cp_dvcd.py --data-root dataset --domain-order land space air --stage 3 \
+  --seed 2027 --run-dir outputs/example-seed2027 \
+  --checkpoint outputs/example-seed2027/checkpoints/DNANet_air_domain2_last.pth \
+  --fwt-baseline-json outputs/example-seed2027/fwt/random_init_bj_seed2027_summary.json
+
+Evaluation logs are written under eval_logs/ in the run directory. The
+reported metrics include the three domain-wise F1 scores, continual-learning
+metrics, and joint-test F1 for the final checkpoint.
+
+Other orders and ablations
+--------------------------
+
+The experiment launcher prints commands by default. Append --execute to run
+them. Choose domain-orders, weights, modules, layers, or all.
+
+python scripts/run_experiments.py --suite modules --data-root dataset --seed 2027
+
+Use --help on the relevant training or evaluation script for its options.
+The supplementary material describes the comparison protocol.
