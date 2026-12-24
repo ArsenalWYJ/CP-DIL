@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://arxiv.org/submit/8573768/view">Full paper · arXiv submission preview</a> &nbsp; (author access may be required)<br>
+  <a href="https://arxiv.org/submit/85737">Full paper</a> ·
   <a href="#contributions">Contributions</a> ·
   <a href="#irstd-cp-dataset">Dataset</a> ·
   <a href="#training">Training</a> ·
